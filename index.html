@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A Build Connect — AI-Powered Zoning & Feasibility Platform Demo</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #1E3A6E;
+  --navy-dark: #152d55;
+  --navy-mid: #2a4f96;
+  --navy-light: #e8edf7;
+  --navy-xlight: #f2f5fb;
+  --steel: #7a8aa0;
+  --steel-light: #b0bcc8;
+  --steel-xlight: #eef0f3;
+  --accent: #2a6dd9;
+  --green: #1a7a52;
+  --green-light: #e6f4ee;
+  --amber: #b06010;
+  --amber-light: #fdf0e0;
+  --red: #a02020;
+  --red-light: #faeaea;
+  --border: rgba(30,58,110,0.12);
+  --text-primary: #111827;
+  --text-secondary: #4b5a6e;
+  --text-tertiary: #8a96a4;
+  --bg: #ffffff;
+  --surface: #f7f8fa;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --navy: #3a5a9e; --navy-dark: #1a2a45; --navy-mid: #4a6ab0;
+    --navy-light: #1a2a45; --navy-xlight: #141e30;
+    --steel-xlight: #1e2530; --green-light: #0e2a1e;
+    --amber-light: #2a1e08; --red-light: #2a0e0e;
+    --border: rgba(255,255,255,0.1);
+    --text-primary: #eef0f5; --text-secondary: #8a96b0; --text-tertiary: #5a6070;
+    --bg: #0e1420; --surface: #141a28;
+  }
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text-primary); font-size: 15px; line-height: 1.6; }
+
+/* NAV */
+nav { position: sticky; top: 0; z-index: 100; background: var(--navy-dark); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 58px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.nav-logo-text { color: #fff; font-size: 15px; font-weight: 500; }
+.nav-logo-text span { color: var(--steel-light); }
+.nav-badge { font-size: 11px; background: rgba(42,109,217,0.3); color: #90b8f8; padding: 3px 10px; border-radius: 99px; border: 1px solid rgba(42,109,217,0.4); }
+.nav-links { display: flex; gap: 1.5rem; }
+.nav-links a { color: rgba(255,255,255,0.6); font-size: 13px; text-decoration: none; }
+.nav-links a:hover { color: #fff; }
+@media(max-width:580px){ .nav-links { display: none; } }
+
+/* HERO */
+.hero { background: var(--navy-dark); color: #fff; padding: 3.5rem 2rem 2.5rem; text-align: center; }
+.hero-eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #90b8f8; margin-bottom: 1rem; }
+.hero h1 { font-size: clamp(26px, 4.5vw, 44px); font-weight: 500; line-height: 1.2; margin-bottom: 1rem; max-width: 640px; margin-left: auto; margin-right: auto; }
+.hero h1 em { font-style: normal; color: #90b8f8; }
+.hero-sub { font-size: 15px; color: rgba(255,255,255,0.6); max-width: 500px; margin: 0 auto 2rem; }
+.hero-stats { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); }
+.stat-item { text-align: center; }
+.stat-num { font-size: 20px; font-weight: 500; color: #90b8f8; }
+.stat-label { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+/* MAIN */
+main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+/* SECTION */
+.section { margin-bottom: 3rem; }
+.section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+.section-num { width: 26px; height: 26px; background: var(--navy); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.section-title { font-size: 16px; font-weight: 500; }
+.section-desc { font-size: 12px; color: var(--text-tertiary); margin-left: auto; }
+
+/* CARD */
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; }
+
+/* METRICS */
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.metric { background: var(--surface); border-radius: 8px; padding: 0.85rem 1rem; }
+.metric-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 3px; }
+.metric-value { font-size: 20px; font-weight: 500; }
+.mv-green { color: var(--green); } .mv-amber { color: var(--amber); } .mv-red { color: var(--red); } .mv-navy { color: var(--navy); }
+
+/* SEARCH */
+.search-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+.search-row input { flex: 1; font-size: 14px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-primary); outline: none; }
+.search-row input:focus { border-color: var(--navy); }
+.search-row button { padding: 0 1.25rem; font-size: 14px; font-weight: 500; background: var(--navy); color: #fff; border: none; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.search-row button:hover { background: var(--navy-mid); }
+.search-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* SAMPLES */
+.sample-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; align-items: center; }
+.sample-label { font-size: 12px; color: var(--text-tertiary); }
+.sample-btn { font-size: 12px; padding: 4px 10px; cursor: pointer; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); }
+.sample-btn:hover { border-color: var(--navy); color: var(--navy); }
+
+/* BADGES */
+.badge { font-size: 11px; padding: 2px 9px; border-radius: 99px; font-weight: 500; white-space: nowrap; display: inline-block; }
+.bg-green { background: var(--green-light); color: var(--green); }
+.bg-amber { background: var(--amber-light); color: var(--amber); }
+.bg-red { background: var(--red-light); color: var(--red); }
+.bg-navy { background: var(--navy-light); color: var(--navy); }
+.bg-steel { background: var(--steel-xlight); color: var(--steel); }
+
+/* ROW ITEMS */
+.row-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.row-item:last-child { border-bottom: none; }
+.row-key { color: var(--text-secondary); }
+.row-val { font-weight: 500; text-align: right; max-width: 55%; }
+
+/* AI BOX */
+.ai-box { background: var(--navy-xlight); border-left: 3px solid var(--navy); border-radius: 0 8px 8px 0; padding: 0.9rem 1rem; font-size: 13px; line-height: 1.65; margin-bottom: 1.5rem; }
+.ai-label { font-size: 11px; font-weight: 500; color: var(--navy-mid); margin-bottom: 5px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+@media(max-width:540px){ .two-col { grid-template-columns: 1fr; } }
+
+/* BAR */
+.bar-track { height: 8px; background: var(--surface); border-radius: 99px; overflow: hidden; margin: 6px 0; }
+.bar-fill { height: 100%; border-radius: 99px; }
+.bar-label-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+
+/* RISK LIST */
+.risk-list { list-style: none; }
+.risk-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; padding: 5px 0; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+
+/* PLACEHOLDER */
+.placeholder { text-align: center; padding: 3rem 1rem; color: var(--text-tertiary); font-size: 14px; }
+.placeholder svg { margin-bottom: 0.75rem; opacity: 0.25; display: block; margin-left: auto; margin-right: auto; }
+
+/* AEC SECTION */
+.aec-filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.25rem; align-items: center; }
+.aec-filter-label { font-size: 12px; color: var(--text-secondary); }
+.filter-btn { font-size: 12px; padding: 5px 12px; cursor: pointer; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); font-weight: 400; }
+.filter-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+.aec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.aec-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: 10px; }
+.aec-card:hover { border-color: var(--navy); }
+.aec-top { display: flex; align-items: center; gap: 10px; }
+.aec-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--navy-light); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: var(--navy); flex-shrink: 0; }
+.aec-name { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+.aec-firm { font-size: 12px; color: var(--text-secondary); }
+.aec-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.aec-tag { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--navy-xlight); color: var(--navy); }
+.aec-loc { font-size: 12px; color: var(--text-tertiary); display: flex; align-items: center; gap: 4px; }
+.aec-btn { font-size: 12px; padding: 7px 12px; cursor: pointer; border-radius: 6px; background: var(--navy-xlight); border: 1px solid var(--border); color: var(--navy); font-weight: 500; text-align: center; }
+.aec-btn:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+/* TIMELINE */
+.phase-row { display: flex; align-items: center; margin-bottom: 4px; }
+.phase-label { width: 155px; min-width: 155px; font-size: 11px; color: var(--text-secondary); padding-right: 10px; text-align: right; line-height: 1.3; }
+.phase-chart { flex: 1; position: relative; height: 26px; }
+.phase-bg { position: absolute; top: 3px; left: 0; right: 0; height: 20px; background: var(--surface); border-radius: 4px; }
+.phase-bar { position: absolute; top: 3px; height: 20px; border-radius: 4px; display: flex; align-items: center; padding-left: 7px; }
+.phase-bar-text { font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; }
+.month-axis { display: flex; margin-left: 155px; margin-top: 4px; margin-bottom: 1.25rem; }
+.month-tick { flex: 1; font-size: 10px; color: var(--text-tertiary); text-align: center; border-left: 1px solid var(--border); padding-top: 3px; }
+.controls { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.controls label { font-size: 13px; color: var(--text-secondary); }
+.controls select { font-size: 13px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text-primary); cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 1.25rem; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.risk-detail-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.risk-detail-row:last-child { border-bottom: none; }
+.risk-mit { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+/* REQUEST FORM */
+.request-box { background: var(--navy-xlight); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; text-align: center; }
+.request-box h3 { font-size: 17px; font-weight: 500; color: var(--navy); margin-bottom: 0.5rem; }
+.request-box p { font-size: 13px; color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.6; }
+.req-form { display: flex; flex-direction: column; gap: 10px; max-width: 440px; margin: 0 auto; }
+.req-form input, .req-form select { font-size: 14px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-primary); outline: none; }
+.req-form input:focus, .req-form select:focus { border-color: var(--navy); }
+.req-form button { padding: 12px; font-size: 14px; font-weight: 500; background: var(--navy); color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+.req-form button:hover { background: var(--navy-mid); }
+.success-box { background: var(--green-light); border: 1px solid rgba(26,122,82,0.2); border-radius: 12px; padding: 1.75rem; text-align: center; }
+.success-box h3 { font-size: 17px; font-weight: 500; color: var(--green); margin-bottom: 0.5rem; }
+.success-box p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+/* FOOTER */
+footer { background: var(--navy-dark); color: rgba(255,255,255,0.5); padding: 2rem; text-align: center; font-size: 12px; }
+footer a { color: rgba(255,255,255,0.7); text-decoration: none; }
+footer strong { color: rgba(255,255,255,0.85); }
+
+.pulse { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+      <polygon points="16,3 29,27 3,27" fill="#1E3A6E"/>
+      <polygon points="16,3 21,13 16,13" fill="#7a8aa0" opacity="0.7"/>
+      <circle cx="10" cy="22" r="3" fill="#1E3A6E"/>
+      <circle cx="16" cy="13" r="2.2" fill="#7a8aa0"/>
+      <circle cx="22" cy="22" r="2" fill="#7a8aa0"/>
+      <line x1="10" y1="22" x2="22" y2="22" stroke="#4a6ab0" stroke-width="1.8"/>
+      <line x1="10" y1="22" x2="16" y2="13" stroke="#4a6ab0" stroke-width="1.8"/>
+    </svg>
+    <div class="nav-logo-text">A Build <span>Connect</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="#feasibility">Feasibility</a>
+    <a href="#timeline">Timeline</a>
+    <a href="#team">Find Team</a>
+    <a href="#request">Request Analysis</a>
+  </div>
+  <div class="nav-badge">Beta Demo</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">AI-Powered PropTech Platform</div>
+  <h1>Know What to Build.<br><em>Build It Smarter.</em></h1>
+  <p class="hero-sub">AI-powered insights for zoning, feasibility, and development decisions — from initial parcel analysis to connecting your full project team.</p>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">Minutes</div><div class="stat-label">Not months</div></div>
+    <div class="stat-item"><div class="stat-num">NLP + GIS</div><div class="stat-label">AI powered</div></div>
+    <div class="stat-item"><div class="stat-num">U.S.</div><div class="stat-label">Nationwide coverage</div></div>
+    <div class="stat-item"><div class="stat-num">AEC</div><div class="stat-label">Full team matching</div></div>
+  </div>
+</div>
+
+<main>
+
+  <!-- SECTION 1: FEASIBILITY -->
+  <div class="section" id="feasibility">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">Property feasibility analysis</div>
+      <div class="section-desc">Select a sample property</div>
+    </div>
+    <div class="sample-row">
+      <span class="sample-label">Sample properties:</span>
+      <button class="sample-btn" onclick="fillSample('456 Market St, San Francisco, CA')">456 Market St, San Francisco</button>
+      <button class="sample-btn" onclick="fillSample('789 Wilshire Blvd, Beverly Hills, CA')">789 Wilshire Blvd, Beverly Hills</button>
+      <button class="sample-btn" onclick="fillSample('1200 Brickell Ave, Miami, FL')">1200 Brickell Ave, Miami</button>
+    </div>
+    <div class="search-row">
+      <input type="text" id="addr-input" placeholder="Select a sample above or enter your property address" />
+      <button id="analyze-btn" onclick="runAnalysis()">Analyze</button>
+    </div>
+    <div id="results">
+      <div class="placeholder">
+        <svg width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9 21V12h6v9"/></svg>
+        Select a sample property above to see an AI-powered feasibility report.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: TIMELINE -->
+  <div class="section" id="timeline">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">Project timeline modeler</div>
+      <div class="section-desc">456 Market St, San Francisco · C-3-G</div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric"><div class="metric-label">Total timeline</div><div class="metric-value mv-navy" id="m-total">24 mo</div></div>
+      <div class="metric"><div class="metric-label">Entitlement phase</div><div class="metric-value mv-navy" id="m-entitle">14 mo</div></div>
+      <div class="metric"><div class="metric-label">Permitting phase</div><div class="metric-value mv-navy" id="m-permit">6 mo</div></div>
+      <div class="metric"><div class="metric-label">Risk level</div><div class="metric-value mv-red">High</div></div>
+    </div>
+    <div class="controls">
+      <label>Scenario:</label>
+      <select id="scenario-select" onchange="renderTimeline()">
+        <option value="typical">Typical (no DR filed)</option>
+        <option value="dr">Discretionary Review filed</option>
+        <option value="fast">Expedited / by-right</option>
+      </select>
+      <span style="font-size:12px;color:var(--text-tertiary)" id="scenario-note">Community notification period, no appeals</span>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#152d55"></div>Pre-application</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1E3A6E"></div>Entitlement</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#b06010"></div>Environmental (CEQA)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1a7a52"></div>Permitting</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7a8aa0"></div>Construction prep</div>
+    </div>
+    <div class="card" style="margin-bottom:1.25rem">
+      <div style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:0.75rem">Phase timeline</div>
+      <div id="timeline-chart"></div>
+      <div class="month-axis" id="month-axis"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:0.75rem">Key risks &amp; mitigation</div>
+      <div id="risks"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: FIND YOUR TEAM -->
+  <div class="section" id="team">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">Find your project team</div>
+      <div class="section-desc">AEC Professionals</div>
+    </div>
+    <div class="aec-filter-row">
+      <span class="aec-filter-label">Filter by:</span>
+      <button class="filter-btn active" onclick="filterAEC('all', this)">All</button>
+      <button class="filter-btn" onclick="filterAEC('architect', this)">Architects</button>
+      <button class="filter-btn" onclick="filterAEC('contractor', this)">Contractors</button>
+      <button class="filter-btn" onclick="filterAEC('engineer', this)">Engineers</button>
+      <button class="filter-btn" onclick="filterAEC('consultant', this)">Consultants</button>
+    </div>
+    <div class="aec-grid" id="aec-grid"></div>
+  </div>
+
+  <!-- SECTION 4: REQUEST ANALYSIS -->
+  <div class="section" id="request">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">Request a full analysis</div>
+    </div>
+    <div id="request-container">
+      <div class="request-box">
+        <h3>Ready to analyze your property?</h3>
+        <p>This demo covers select sample properties. Submit your address and our team will prepare a full AI-powered feasibility report — or join as an AEC professional to be listed on the platform.</p>
+        <div class="req-form">
+          <input type="text" id="req-name" placeholder="Your full name" />
+          <input type="text" id="req-company" placeholder="Company / organization (optional)" />
+          <input type="email" id="req-email" placeholder="Email address" />
+          <input type="text" id="req-address" placeholder="Property address for analysis" />
+          <select id="req-role">
+            <option value="">I am a... (select your role)</option>
+            <option value="developer">Real estate developer</option>
+            <option value="investor">Investor / owner</option>
+            <option value="architect">Architect</option>
+            <option value="contractor">General contractor</option>
+            <option value="engineer">Engineer (civil / structural / MEP)</option>
+            <option value="consultant">Land use consultant / planner</option>
+            <option value="other">Other</option>
+          </select>
+          <button onclick="submitRequest()">Submit request &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <strong>A Build Connect</strong> &nbsp;&middot;&nbsp;
+  <a href="https://www.abuildconnect.com">abuildconnect.com</a> &nbsp;&middot;&nbsp;
+  info@abuildconnect.com<br>
+  <span style="margin-top:6px;display:block">This demo is for illustrative purposes. Always verify zoning data with local municipal authorities.</span>
+</footer>
+
+<script>
+// ── FEASIBILITY DATA ──
+const SAMPLES = {
+  '456 market st, san francisco, ca': {
+    zoning_code:'C-3-G', zoning_description:'Commercial – Downtown General', parcel_size:'6,800 sq ft',
+    lot_coverage_max:'100%', height_limit:'130 ft / 12 stories', setbacks:'Front: 0 ft, Side: 0 ft, Rear: 0 ft',
+    allowable_uses:['High-density residential','Office / tech campus','Ground-floor retail'],
+    feasibility_score:74, feasibility_label:'High', permitting_complexity:'High',
+    estimated_permit_timeline:'9–14 months', environmental_flag:'Review Required',
+    key_constraints:['CEQA environmental review likely required','Height and shadow studies required under SF Planning Code'],
+    opportunities:['Downtown General zoning allows maximum density and height','Strong demand for residential-over-commercial in this corridor'],
+    ai_summary:'This downtown San Francisco parcel offers significant development upside under C-3-G zoning, with generous height allowances up to 130 ft. SF Planning Code requirements — including CEQA review and shadow studies — mean permitting complexity is high and timelines can extend past a year. Feasibility is strong for well-capitalized developers familiar with the SF entitlement process.'
+  },
+  '789 wilshire blvd, beverly hills, ca': {
+    zoning_code:'C3-1', zoning_description:'Commercial – Regional Center', parcel_size:'9,500 sq ft',
+    lot_coverage_max:'70%', height_limit:'55 ft / 5 stories', setbacks:'Front: 0 ft, Side: 0 ft, Rear: 10 ft',
+    allowable_uses:['Mixed-use residential/commercial','Retail & restaurant','Office & professional services'],
+    feasibility_score:82, feasibility_label:'High', permitting_complexity:'Moderate',
+    estimated_permit_timeline:'4–6 months', environmental_flag:'None',
+    key_constraints:['FAR limitations may restrict upper-floor residential density','Parking minimums apply for commercial uses'],
+    opportunities:['Mixed-use development with ground-floor retail is strongly supported','Wilshire corridor location boosts lease and sale value'],
+    ai_summary:'This Beverly Hills parcel falls under C3-1 commercial zoning with strong mixed-use development potential. Permitting complexity is moderate, primarily due to parking and FAR requirements, but the regulatory environment is well-defined and predictable. Overall feasibility is high for a retail-anchored mixed-use project.'
+  },
+  '1200 brickell ave, miami, fl': {
+    zoning_code:'T6-48', zoning_description:'Urban Core – High Density Mixed Use', parcel_size:'8,200 sq ft',
+    lot_coverage_max:'80%', height_limit:'48 stories / unlimited in T6-48', setbacks:'Front: 0 ft, Side: 0 ft, Rear: 0 ft',
+    allowable_uses:['High-rise residential condominiums','Hotel & extended stay','Ground-floor retail and office'],
+    feasibility_score:88, feasibility_label:'High', permitting_complexity:'Moderate',
+    estimated_permit_timeline:'5–8 months', environmental_flag:'None',
+    key_constraints:['Coastal construction zone setbacks may apply near waterfront','Hurricane code requirements add construction cost'],
+    opportunities:['Miami 21 zoning code allows very high density in T6-48','Strong condo and hotel market demand in the Brickell corridor'],
+    ai_summary:'This Brickell Avenue parcel sits in one of Miami\'s most permissive zoning districts, allowing high-rise mixed-use development with minimal height restrictions. The Miami 21 transect-based code is developer-friendly and permitting timelines are relatively efficient. Feasibility is very high given strong market demand and a clear regulatory pathway.'
+  }
+};
+
+function fillSample(addr) {
+  document.getElementById('addr-input').value = addr;
+  document.getElementById('req-address').value = addr;
+}
+
+function runAnalysis() {
+  const addr = document.getElementById('addr-input').value.trim();
+  if (!addr) return;
+  const key = addr.toLowerCase();
+  const btn = document.getElementById('analyze-btn');
+  const matched = Object.keys(SAMPLES).find(k => key.includes(k) || k.includes(key));
+  if (matched) {
+    btn.disabled = true; btn.textContent = 'Analyzing...';
+    document.getElementById('results').innerHTML = '<div class="placeholder pulse"><svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>Retrieving parcel data and running feasibility model...</div>';
+    setTimeout(() => { renderResults(addr, SAMPLES[matched]); btn.disabled = false; btn.textContent = 'Analyze'; }, 1800);
+  } else {
+    document.getElementById('req-address').value = addr;
+    document.getElementById('results').innerHTML = `<div class="card" style="text-align:center;padding:1.75rem"><div style="font-size:15px;font-weight:500;color:var(--navy);margin-bottom:0.5rem">This property is not in our demo dataset</div><div style="font-size:13px;color:var(--text-secondary);margin-bottom:1rem">Our live platform covers all U.S. jurisdictions. Submit your address in <a href="#request" style="color:var(--navy)">Section 4</a> and we will prepare a full analysis for you.</div></div>`;
+    setTimeout(() => document.getElementById('request').scrollIntoView({behavior:'smooth'}), 500);
+  }
+}
+
+function renderResults(addr, d) {
+  const fsColor = d.feasibility_score>=70?'mv-green':d.feasibility_score>=45?'mv-amber':'mv-red';
+  const fsBadge = d.feasibility_label==='High'?'bg-green':d.feasibility_label==='Moderate'?'bg-amber':'bg-red';
+  const pcBadge = d.permitting_complexity==='Low'?'bg-green':d.permitting_complexity==='Moderate'?'bg-amber':'bg-red';
+  const envBadge = d.environmental_flag==='None'?'bg-green':d.environmental_flag==='Review Required'?'bg-amber':'bg-red';
+  const barColor = d.feasibility_score>=70?'var(--green)':d.feasibility_score>=45?'var(--amber)':'var(--red)';
+  document.getElementById('results').innerHTML = `
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:1rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span style="font-weight:500;color:var(--text-primary)">${addr}</span>
+      <span style="margin-left:auto"><span class="badge ${fsBadge}">${d.feasibility_label} Feasibility</span></span>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric"><div class="metric-label">Zoning code</div><div class="metric-value mv-navy">${d.zoning_code}</div></div>
+      <div class="metric"><div class="metric-label">Parcel size</div><div class="metric-value mv-navy">${d.parcel_size}</div></div>
+      <div class="metric"><div class="metric-label">Height limit</div><div class="metric-value mv-navy">${d.height_limit}</div></div>
+      <div class="metric"><div class="metric-label">Feasibility score</div><div class="metric-value ${fsColor}">${d.feasibility_score}/100</div></div>
+    </div>
+    <div class="ai-box"><div class="ai-label">AI feasibility summary</div>${d.ai_summary}</div>
+    <div class="two-col">
+      <div class="card">
+        <div class="row-item"><span class="row-key">Zoning type</span><span class="row-val" style="font-size:12px">${d.zoning_description}</span></div>
+        <div class="row-item"><span class="row-key">Lot coverage</span><span class="row-val">${d.lot_coverage_max}</span></div>
+        <div class="row-item"><span class="row-key">Setbacks</span><span class="row-val" style="font-size:12px">${d.setbacks}</span></div>
+        <div style="padding:7px 0 4px;font-size:12px;color:var(--text-secondary)">Allowable uses</div>
+        ${d.allowable_uses.map(u=>`<div style="font-size:12px;padding:3px 0 3px 8px;color:var(--text-primary)">· ${u}</div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="row-item"><span class="row-key">Permit complexity</span><span class="badge ${pcBadge}">${d.permitting_complexity}</span></div>
+        <div class="row-item"><span class="row-key">Est. timeline</span><span class="row-val">${d.estimated_permit_timeline}</span></div>
+        <div class="row-item"><span class="row-key">Environmental</span><span class="badge ${envBadge}">${d.environmental_flag}</span></div>
+        <div style="margin-top:0.85rem">
+          <div class="bar-label-row"><span>Feasibility score</span><span>${d.feasibility_score}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${d.feasibility_score}%;background:${barColor}"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:0.6rem">Key constraints</div>
+        <ul class="risk-list">${d.key_constraints.map(c=>`<li><div class="dot" style="background:var(--red)"></div>${c}</li>`).join('')}</ul>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:0.6rem">Development opportunities</div>
+        <ul class="risk-list">${d.opportunities.map(o=>`<li><div class="dot" style="background:var(--green)"></div>${o}</li>`).join('')}</ul>
+      </div>
+    </div>`;
+}
+
+// ── AEC PROFESSIONALS ──
+const AEC_PROS = [
+  { initials:'JM', name:'James Mitchell', firm:'Mitchell Architecture Group', type:'architect', tags:['Mixed-use','High-rise','Urban infill'], location:'Los Angeles, CA' },
+  { initials:'SR', name:'Sarah Reynolds', firm:'Reynolds & Park Design', type:'architect', tags:['Commercial','Residential','Adaptive reuse'], location:'San Francisco, CA' },
+  { initials:'TC', name:'Thomas Chen', firm:'Chen Structural Engineers', type:'engineer', tags:['Structural','Seismic','High-rise'], location:'Los Angeles, CA' },
+  { initials:'LW', name:'Linda Walsh', firm:'Walsh Civil Engineering', type:'engineer', tags:['Civil','Grading','Utilities'], location:'Miami, FL' },
+  { initials:'DK', name:'David Kim', firm:'Pacific General Contractors', type:'contractor', tags:['Commercial','Mixed-use','Ground-up'], location:'Beverly Hills, CA' },
+  { initials:'MP', name:'Maria Perez', firm:'Perez Construction Group', type:'contractor', tags:['Residential','Multifamily','Renovation'], location:'Miami, FL' },
+  { initials:'AR', name:'Alex Rivera', firm:'Rivera Land Use Advisors', type:'consultant', tags:['Zoning','Entitlement','CEQA'], location:'San Francisco, CA' },
+  { initials:'NP', name:'Nadia Patel', firm:'Patel Planning Consultants', type:'consultant', tags:['Permitting','Due diligence','Feasibility'], location:'Los Angeles, CA' },
+];
+
+let aecIntroRequested = {};
+
+function filterAEC(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = type === 'all' ? AEC_PROS : AEC_PROS.filter(p => p.type === type);
+  renderAEC(filtered);
+}
+
+function renderAEC(pros) {
+  document.getElementById('aec-grid').innerHTML = pros.map((p, i) => `
+    <div class="aec-card">
+      <div class="aec-top">
+        <div class="aec-avatar">${p.initials}</div>
+        <div><div class="aec-name">${p.name}</div><div class="aec-firm">${p.firm}</div></div>
+      </div>
+      <div class="aec-tags">${p.tags.map(t=>`<span class="aec-tag">${t}</span>`).join('')}</div>
+      <div class="aec-loc">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/></svg>
+        ${p.location}
+      </div>
+      <button class="aec-btn" id="aec-btn-${i}" onclick="requestIntro(${i}, '${p.name}')">${aecIntroRequested[i] ? '&#10003; Introduction requested' : 'Request introduction'}</button>
+    </div>`).join('');
+}
+
+function requestIntro(idx, name) {
+  aecIntroRequested[idx] = true;
+  const btn = document.getElementById('aec-btn-' + idx);
+  if (btn) { btn.textContent = '✓ Introduction requested'; btn.style.background = 'var(--green-light)'; btn.style.color = 'var(--green)'; btn.style.borderColor = 'rgba(26,122,82,0.2)'; btn.disabled = true; }
+}
+
+renderAEC(AEC_PROS);
+
+// ── TIMELINE ──
+const scenarios = {
+  typical: { note:'Standard entitlement — no appeals', totalMonths:16, entitleMonths:8, permitMonths:4,
+    phases:[
+      {label:'Team assembly & site analysis',start:0,dur:1,color:'#152d55',text:'#c8d8f0'},
+      {label:'Pre-application conference',start:1,dur:1,color:'#152d55',text:'#c8d8f0'},
+      {label:'CEQA categorical exemption',start:1,dur:2,color:'#b06010',text:'#fdf0e0'},
+      {label:'Community notification (BH)',start:2,dur:2,color:'#1E3A6E',text:'#c8d8f0'},
+      {label:'Design review board',start:4,dur:2,color:'#1E3A6E',text:'#c8d8f0'},
+      {label:'Entitlement approval',start:6,dur:2,color:'#1E3A6E',text:'#c8d8f0'},
+      {label:'Building permit filing',start:8,dur:1,color:'#1a7a52',text:'#e6f4ee'},
+      {label:'Plan check & corrections',start:9,dur:2,color:'#1a7a52',text:'#e6f4ee'},
+      {label:'Permit issuance',start:11,dur:1,color:'#1a7a52',text:'#e6f4ee'},
+      {label:'Construction mobilization',start:12,dur:4,color:'#7a8aa0',text:'#eef0f3'},
+    ],
+    risks:[
+      {text:'Beverly Hills Design Review Board may require façade or massing revisions',level:'Moderate',mit:'Engage a local architect familiar with BH design guidelines early'},
+      {text:'Parking requirements for commercial uses can constrain floor plate design',level:'Moderate',mit:'Resolve parking strategy before finalizing building program'},
+      {text:'FAR limits may restrict upper-floor residential density',level:'Moderate',mit:'Confirm FAR calculations with a land use consultant at pre-application'},
+      {text:'Utility capacity on Wilshire corridor may require upgrades',level:'Low',mit:'Commission utility feasibility study early in design phase'},
+    ]},
+  dr: { note:'Design Review appeal filed — adds 3–5 months', totalMonths:22, entitleMonths:13, permitMonths:4,
+    phases:[
+      {label:'Team assembly & site analysis',start:0,dur:1,color:'#152d55',text:'#c8d8f0'},
+      {label:'Pre-application conference',start:1,dur:1,color:'#152d55',text:'#c8d8f0'},
+      {label:'CEQA categorical exemption',start:1,dur:2,color:'#b06010',text:'#fdf0e0'},
+      {label:'Community notification (BH)',start:2,dur:2,color:'#1E3A6E',text:'#c8d8f0'},
+      {label:'Design review board',start:4,dur:2,color:'#1E3A6E',text:'#c8d8f0'},
+      {label:'Appeal filed & scheduled',start:6,dur:3,color:'#a02020',text:'#faeaea'},
+      {label:'City Council appeal hearing',start:9,dur:2,color:'#a02020',text:'#faeaea'},
+      {label:'Design revisions post-appeal',start:11,dur:2,color:'#1E3A6E',text:'#c8d8f0'},
+      {label:'Entitlement approval',start:13,dur:1,color:'#1E3A6E',text:'#c8d8f0'},
+      {label:'Building permit filing',start:14,dur:1,color:'#1a7a52',text:'#e6f4ee'},
+      {label:'Plan check & corrections',start:15,dur:2,color:'#1a7a52',text:'#e6f4ee'},
+      {label:'Permit issuance',start:17,dur:1,color:'#1a7a52',text:'#e6f4ee'},
+      {label:'Construction mobilization',start:18,dur:4,color:'#7a8aa0',text:'#eef0f3'},
+    ],
+    risks:[
+      {text:'Appeal adds 3–5 months and may require significant design changes',level:'High',mit:'Proactive community outreach before Design Review Board reduces appeal risk'},
+      {text:'Carrying and financing costs rise with extended entitlement',level:'Moderate',mit:'Structure financing with a 6-month contingency buffer'},
+      {text:'City Council may impose additional design or use conditions',level:'Moderate',mit:'Work with a Beverly Hills land use attorney throughout the process'},
+      {text:'Revised design may trigger additional plan check cycles',level:'Low',mit:'Use a design team experienced with BH post-appeal revision process'},
+    ]},
+  fast: { note:'Administrative approval — design guidelines met upfront', totalMonths:10, entitleMonths:3, permitMonths:3,
+    phases:[
+      {label:'Team assembly & site analysis',start:0,dur:1,color:'#152d55',text:'#c8d8f0'},
+      {label:'Pre-application conference',start:0,dur:1,color:'#152d55',text:'#c8d8f0'},
+      {label:'CEQA categorical exemption',start:1,dur:1,color:'#b06010',text:'#fdf0e0'},
+      {label:'Administrative approval',start:2,dur:1,color:'#1E3A6E',text:'#c8d8f0'},
+      {label:'Building permit filing',start:3,dur:1,color:'#1a7a52',text:'#e6f4ee'},
+      {label:'Plan check & corrections',start:4,dur:2,color:'#1a7a52',text:'#e6f4ee'},
+      {label:'Permit issuance',start:6,dur:1,color:'#1a7a52',text:'#e6f4ee'},
+      {label:'Construction mobilization',start:7,dur:3,color:'#7a8aa0',text:'#eef0f3'},
+    ],
+    risks:[
+      {text:'Administrative approval requires strict conformance with BH design guidelines',level:'Moderate',mit:'Hire a BH-experienced architect to design to guidelines from day one'},
+      {text:'Any deviation from zoning standards triggers full Design Review',level:'Moderate',mit:'Confirm all variances resolved before submitting for admin approval'},
+      {text:'Plan check corrections can still add 2–4 weeks per cycle',level:'Low',mit:'Submit complete, coordinated drawing sets to minimize correction rounds'},
+    ]}
+};
+
+function renderTimeline() {
+  const sel = document.getElementById('scenario-select').value;
+  const s = scenarios[sel];
+  document.getElementById('scenario-note').textContent = s.note;
+  document.getElementById('m-total').textContent = s.totalMonths + ' mo';
+  document.getElementById('m-entitle').textContent = s.entitleMonths + ' mo';
+  document.getElementById('m-permit').textContent = s.permitMonths + ' mo';
+  const total = s.totalMonths;
+  document.getElementById('timeline-chart').innerHTML = s.phases.map(p => {
+    const left = ((p.start/total)*100).toFixed(1);
+    const width = Math.max(((p.dur/total)*100), 4).toFixed(1);
+    return `<div class="phase-row"><div class="phase-label">${p.label}</div><div class="phase-chart"><div class="phase-bg"></div><div class="phase-bar" style="left:${left}%;width:${width}%;background:${p.color}"><span class="phase-bar-text" style="color:${p.text}">${p.dur}mo</span></div></div></div>`;
+  }).join('');
+  const step = total <= 16 ? 1 : 2;
+  let axis = '';
+  for (let i=0; i<=total; i+=step) axis += `<div class="month-tick">M${i}</div>`;
+  document.getElementById('month-axis').innerHTML = axis;
+  const bm = {High:'bg-red', Moderate:'bg-amber', Low:'bg-green'};
+  document.getElementById('risks').innerHTML = s.risks.map(r => `
+    <div class="risk-detail-row">
+      <span class="badge ${bm[r.level]}" style="flex-shrink:0">${r.level}</span>
+      <div><div>${r.text}</div><div class="risk-mit">&#10003; ${r.mit}</div></div>
+    </div>`).join('');
+}
+
+// ── REQUEST FORM ──
+function submitRequest() {
+  const name = document.getElementById('req-name').value.trim();
+  const email = document.getElementById('req-email').value.trim();
+  const address = document.getElementById('req-address').value.trim();
+  const role = document.getElementById('req-role').value;
+  if (!name || !email) { alert('Please fill in your name and email address.'); return; }
+  document.getElementById('request-container').innerHTML = `
+    <div class="success-box">
+      <div style="font-size:28px;margin-bottom:0.5rem">&#10003;</div>
+      <h3>Request received — thank you, ${name}!</h3>
+      <p style="margin-top:0.5rem">${address ? 'We have your request for <strong>' + address + '</strong> and will' : 'We will'} be in touch at <strong>${email}</strong> shortly.</p>
+      <p style="margin-top:0.75rem">In the meantime, visit <a href="https://www.abuildconnect.com" style="color:var(--green);font-weight:500">abuildconnect.com</a> to learn more about the platform.</p>
+    </div>`;
+}
+
+renderTimeline();
+</script>
+</body>
+</html>
